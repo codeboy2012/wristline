@@ -4,23 +4,23 @@ import SwiftUI
 struct ReactionsView: View {
     let reactions: [AggregatedReaction]
     let alignment: HorizontalAlignment
-    
+
     var body: some View {
         AlignedScrollView(alignment: alignment, showsIndicators: false) {
-            HStack {
+            HStack(spacing: 3) {
                 ForEach(reactions, id: \.key) { reaction in
-                    HStack {
+                    let isMine = reaction.eventIDToRedact != nil
+
+                    HStack(spacing: 3) {
                         Text(reaction.key)
                         Text(String(reaction.count))
-                            .font(.footnote)
+                            .font(Theme.Fonts.label)
+                            .monospacedDigit()
                     }
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 4)
-                    .background {
-                        Capsule()
-                            .strokeBorder(reaction.eventIDToRedact == nil ? .clear : Color.accentColor, lineWidth: 1.5)
-                            .background(reaction.eventIDToRedact == nil ? Color(.darkGray) : Color.accentColor.opacity(0.5), in: Capsule())
-                    }
+                    .foregroundStyle(isMine ? Theme.Palette.onAccent : .primary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(isMine ? Theme.Palette.accent : Theme.Palette.surfaceRaised, in: Capsule())
                     .accessibilityElement(children: .combine);      #warning("This accessibility element isn't surfaced.")
                 }
             }
@@ -36,5 +36,7 @@ struct ReactionsView_Previews: PreviewProvider {
             AggregatedReaction(key: "🟩", count: 10, eventIDToRedact: nil),
             AggregatedReaction(key: "🟨", count: 1, eventIDToRedact: "yellow")
         ], alignment: .leading)
+        .padding()
+        .wristlineBackground()
     }
 }

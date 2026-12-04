@@ -38,6 +38,7 @@
 		A581EB90277A4CEB0083B24A /* AlignedScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A581EB8F277A4CEB0083B24A /* AlignedScrollView.swift */; };
 		A59437F4265D02DF00A81E1E /* MessageTransactionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59437F3265D02DF00A81E1E /* MessageTransactionView.swift */; };
 		A59437F6265D05DA00A81E1E /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59437F5265D05DA00A81E1E /* MessageBubble.swift */; };
+		A5D1A0022D00000100ABCDEF /* WristlineTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D1A0012D00000100ABCDEF /* WristlineTheme.swift */; };
 		A5989DFC265AE28100DAD57C /* TransactionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5989DFA265AE28100DAD57C /* TransactionStore.swift */; };
 		A5989DFE265AE2E100DAD57C /* MessageTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5989DFD265AE2B500DAD57C /* MessageTransaction.swift */; };
 		A59A0C4C25DD6AC000B5EDAA /* Wristline WatchKit App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A59A0C4B25DD6AC000B5EDAA /* Wristline WatchKit App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -128,6 +129,7 @@
 		A594306F2673D4A500A47018 /* Wristline.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Wristline.entitlements"; sourceTree = "<group>"; };
 		A59437F3265D02DF00A81E1E /* MessageTransactionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageTransactionView.swift; sourceTree = "<group>"; };
 		A59437F5265D05DA00A81E1E /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubble.swift; sourceTree = "<group>"; };
+		A5D1A0012D00000100ABCDEF /* WristlineTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristlineTheme.swift; sourceTree = "<group>"; };
 		A5989DFA265AE28100DAD57C /* TransactionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionStore.swift; sourceTree = "<group>"; };
 		A5989DFD265AE2B500DAD57C /* MessageTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageTransaction.swift; sourceTree = "<group>"; };
 		A59A0C4725DD6AC000B5EDAA /* Wristline.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Wristline.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -346,6 +348,7 @@
 				A5DCA2B3262B85F7004A328B /* ReactionsView.swift */,
 				A52BA38625DECCDD00BBCCFC /* LoginView.swift */,
 				A56329DF263C3861003D0E67 /* LoginViewModel.swift */,
+				A5D1A0012D00000100ABCDEF /* WristlineTheme.swift */,
 				A5FEEBE927118E4200B57B84 /* SettingsView.swift */,
 			);
 			path = Views;
@@ -558,6 +561,7 @@
 				A58015282623280800C61D25 /* ReactionPicker.swift in Sources */,
 				A59A0C6325DD6AC200B5EDAA /* NotificationView.swift in Sources */,
 				A59437F6265D05DA00A81E1E /* MessageBubble.swift in Sources */,
+				A5D1A0022D00000100ABCDEF /* WristlineTheme.swift in Sources */,
 				A56C7FB32614AF9A0067CB3B /* MatrixError-Identifiable.swift in Sources */,
 				A5E9E87B25F676730054D1A2 /* MessageView.swift in Sources */,
 				A581EB90277A4CEB0083B24A /* AlignedScrollView.swift in Sources */,

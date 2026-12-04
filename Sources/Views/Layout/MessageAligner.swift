@@ -5,19 +5,19 @@ import SwiftUI
 struct MessageAligner<Content: View>: View {
     let isCurrentUser: Bool
     @ViewBuilder let content: () -> Content
-    
+
     var body: some View {
         HStack {
             if isCurrentUser {
-                Spacer()
+                Spacer(minLength: 12)
             }
-            
+
             content()
-            
+
             if !isCurrentUser {
-                Spacer()
+                Spacer(minLength: 12)
             }
         }
-        .padding(isCurrentUser ? .leading : .trailing, 18)
+        .padding(isCurrentUser ? .leading : .trailing, 16)
     }
 }

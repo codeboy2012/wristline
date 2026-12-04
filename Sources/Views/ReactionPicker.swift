@@ -1,41 +1,49 @@
 import SwiftUI
 
-/// A view that displays a two column reaction picker with 6 emoji to choose from.
+/// A view that displays a three column reaction picker with 6 emoji to choose from.
 /// Tapping on one of the emoji will react to the supplied message.
 struct ReactionPicker: View {
     @Environment(MatrixController.self) private var matrix
     @Environment(\.dismiss) private var dismiss
-    
+
     let message: Message
     let room: Room
-    
+
+    private let emoji = ["👍", "👎", "😄", "😭", "❤️", "🤯"]
+
     var body: some View {
         ScrollView {
-            // displays a two column reaction picker with 6 emoji to choose from
-            LazyVGrid(columns: [GridItem(), GridItem(), GridItem()]) {
-                ForEach(["👍", "👎", "😄", "😭", "❤️", "🤯"], id: \.self) { reaction in
+            LazyVGrid(columns: [GridItem(spacing: 5), GridItem(spacing: 5), GridItem(spacing: 5)], spacing: 5) {
+                ForEach(emoji, id: \.self) { reaction in
                     let alreadySent = message.hasReaction(reaction, from: matrix.userID)
+
                     Button { react(with: reaction) } label: {
                         Text(reaction)
-                            .font(.system(size: 21))
+                            .font(.system(size: 20))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(alreadySent ? Theme.Palette.accent.opacity(0.22) : Theme.Palette.surface,
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
-                    .buttonBorderShape(.roundedRectangle)
+                    .buttonStyle(.plain)
                     .disabled(alreadySent)
-                    .opacity(alreadySent ? 0.667 : 1)
+                    .opacity(alreadySent ? 0.6 : 1)
+                    .accessibilityLabel(alreadySent ? "\(reaction), already sent" : reaction)
                 }
             }
-            
-            Divider()
-                .opacity(0)
-            
+
+            MicroLabel("Reply")
+                .padding(.top, 4)
+
             MessageComposer(room: room, messageToReplyTo: message) {
                 dismiss()
             }
             .multilineTextAlignment(.center)
         }
-        .presentationBackground(.gray.opacity(0.2)) // improve button visibility.
+        .padding(.horizontal, 6)
+        .wristlineBackground()
+        .presentationBackground(Theme.Palette.background) // improve button visibility.
     }
-    
+
     /// Reacts to the message and dismisses the sheet.
     func react(with reaction: String) {
         matrix.sendReaction(reaction, to: message, in: room)
@@ -46,12 +54,12 @@ struct ReactionPicker: View {
 struct ReactionPicker_Previews: PreviewProvider {
     static let matrix = MatrixController.preview
     static let message = matrix.dataController.message(id: "0199-!test0:example.org")!
-    
+
     static var previews: some View {
         ReactionPicker(message: message, room: message.room!)
             .environment(matrix)
             .previewDisplayName("View")
-        
+
         Color.clear
             .sheet(isPresented: .constant(true)) {
                 ReactionPicker(message: message, room: message.room!)

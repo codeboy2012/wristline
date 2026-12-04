@@ -16,12 +16,17 @@ struct WristlineApp: App {
                     LoginView(matrix: matrix)
                 case .initialSync, .signingOut:
                     ProgressView()
+                        .tint(Theme.Palette.accent)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .wristlineBackground()
                 case .syncing, .syncError:
                     RootView()
                         .environment(\.managedObjectContext, matrix.dataController.viewContext)
                         .environment(matrix)
                 }
             }
+            .tint(Theme.Palette.accent)
+            .preferredColorScheme(.dark)
         }
         .onChange(of: scenePhase, updateSyncState)
 

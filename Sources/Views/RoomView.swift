@@ -7,38 +7,51 @@ struct RoomView: View {
     @Environment(MatrixController.self) private var matrix
     @ObservedObject var room: Room
     let transactionStore: TransactionStore
-    
+
     /// A boolean indicating  whether `.onAppear` has been called.
     @State private var hasAppeared = false
     /// The id of the last message in the room. This is stored to determine whether new messages
     /// have been added to the the room from a sync operation or a back pagination.
     @State private var lastMessageID: String?
     @State private var messageToReactTo: Message?
-    
+
     @FetchRequest<Message> var messages: FetchedResults<Message>
-    
+
     init(room: Room) {
         self.room = room
         _messages = FetchRequest(fetchRequest: room.messagesRequest, animation: .default)
-        
+
         // observe outgoing transactions to display local echoes
         transactionStore = room.transactionStore
     }
-    
+
     var body: some View {
         // show the name of the message sender when there are more than 2 people in the room
         let showSenders = room.joinedMemberCount > 2
-        
-        ScrollViewReader { reader in
+
+        VStack(alignment: .leading, spacing: 0) {
+            conversationHeader
+                .padding(.horizontal, 8)
+                .padding(.bottom, 4)
+
+            ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 7) {
+
                     if room.hasMoreMessages {
-                        Button("Load More…") {
-                            matrix.loadMoreMessages(in: room)
+                        Button { matrix.loadMoreMessages(in: room) } label: {
+                            Label("Load earlier messages", systemImage: "arrow.up")
+                                .font(Theme.Fonts.micro)
+                                .foregroundStyle(Theme.Palette.secondaryText)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(Theme.Palette.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Theme.Palette.stroke, lineWidth: 1))
                         }
+                        .buttonStyle(.plain)
                         .frame(maxWidth: .infinity)
                     }
-                    
+
                     // make sure to identify using the message otherwise image state is lost when new
                     // messages get added to the fetch results
                     ForEach(Array(messages.enumerated()), id: \.element) { index, message in
@@ -46,7 +59,7 @@ struct RoomView: View {
                         let previousMessage = messages.indices.contains(index - 1) ? messages[index - 1] : nil
                         let senderHasChanged = previousMessage?.sender != message.sender
                         let isCurrentUser = message.sender?.id == matrix.userID
-                        
+
                         // hide the message if it has been redacted
                         if !message.isRedacted {
                             MessageView(message: message,
@@ -57,62 +70,93 @@ struct RoomView: View {
                             .onLongPressGesture { messageToReactTo = message }
                             .transition(.move(edge: .bottom))
                         } else {
-                            Label("Deleted", systemImage: "trash")
-                                .padding()
-                                .background {
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .foregroundColor(Color(.darkGray).opacity(1 / 3))
-                                }
+                            removedMessagePlaceholder
                                 .id(message.id) // give the view it's message's id for programatic scrolling
                         }
                     }
-                    
+
                     // show a local echo for outgoing messages
                     ForEach(transactionStore.messages) { transaction in
                         MessageAligner(isCurrentUser: true) {
                             MessageTransactionView(transaction: transaction)
                         }
                     }
-                    
-                    MessageComposer(room: room)
-                        .padding(.top)
+
                 }
-                .navigationTitle(room.name ?? room.generateName(for: matrix.userID))
-                .navigationBarTitleDisplayMode(.inline)
-                .onAppear {
-                    guard !hasAppeared else { return }
-                    
-                    // update the last message id and display the last message
-                    lastMessageID = messages.last?.id
-                    reader.scrollTo(lastMessageID, anchor: .bottom)
-                    
-                    // mark the last message in the room as read
-                    markRoomAsRead()
-                    
-                    // prevent the closure from running after the reaction sheet has been shown
-                    hasAppeared = true
-                }
-                .onReceive(messages.publisher) { _ in
-                    // if a more recent message has been added, show that message
-                    #warning("This should additionally check whether the last message is on screen.")
-                    if messages.last?.id != lastMessageID {
-                        withAnimation {
-                            lastMessageID = messages.last?.id
-                            reader.scrollTo(lastMessageID, anchor: .bottom)
-                        }
+                .padding(.horizontal, 2)
+                .padding(.bottom, 4)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                guard !hasAppeared else { return }
+
+                // update the last message id and display the last message
+                lastMessageID = messages.last?.id
+                reader.scrollTo(lastMessageID, anchor: .bottom)
+
+                // mark the last message in the room as read
+                markRoomAsRead()
+
+                // prevent the closure from running after the reaction sheet has been shown
+                hasAppeared = true
+            }
+            .onReceive(messages.publisher) { _ in
+                // if a more recent message has been added, show that message
+                #warning("This should additionally check whether the last message is on screen.")
+                if messages.last?.id != lastMessageID {
+                    withAnimation {
+                        lastMessageID = messages.last?.id
+                        reader.scrollTo(lastMessageID, anchor: .bottom)
                     }
-                    
-                    // keep the room marked as read
-                    // outside of the condition above to include edits to the last message
-                    markRoomAsRead()
                 }
-                .sheet(item: $messageToReactTo) { message in
-                    ReactionPicker(message: message, room: room)
-                }
+
+                // keep the room marked as read
+                // outside of the condition above to include edits to the last message
+                markRoomAsRead()
+            }
+            .sheet(item: $messageToReactTo) { message in
+                ReactionPicker(message: message, room: room)
+            }
+            }
+
+            MessageComposer(room: room)
+                .padding(.horizontal, 2)
+                .padding(.vertical, 2)
+        }
+        .wristlineBackground()
+    }
+
+    /// The room's name and size, drawn in the conversation rather than in a navigation
+    /// title so that messages never scroll into it.
+    private var conversationHeader: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(room.name ?? room.generateName(for: matrix.userID))
+                .font(Theme.Fonts.title)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+
+            if room.joinedMemberCount > 1 {
+                MicroLabel("\(room.joinedMemberCount) members")
             }
         }
+        .padding(.bottom, 2)
     }
-    
+
+    private var removedMessagePlaceholder: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "trash")
+                .font(.system(size: 8, weight: .semibold))
+            Text("MESSAGE REMOVED")
+                .font(Theme.Fonts.label)
+                .tracking(0.9)
+        }
+        .foregroundStyle(Theme.Palette.tertiaryText)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Theme.Palette.surface.opacity(0.7), in: Capsule())
+        .frame(maxWidth: .infinity)
+    }
+
     /// Sends a read receipt for the last message in the room when the room has an unread count.
     func markRoomAsRead() {
         guard room.unreadCount > 0, let lastMessage = room.lastMessage else { return }
@@ -122,7 +166,7 @@ struct RoomView: View {
 
 struct RoomView_Previews: PreviewProvider {
     static let matrix = MatrixController.preview
-    
+
     static var previews: some View {
         NavigationStack {
             RoomView(room: matrix.dataController.room(id: "!test0:example.org")!)
