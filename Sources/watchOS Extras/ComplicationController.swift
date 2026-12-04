@@ -7,7 +7,7 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
 
     func getComplicationDescriptors(handler: @escaping ([CLKComplicationDescriptor]) -> Void) {
         let descriptors = [
-            CLKComplicationDescriptor(identifier: "complication", displayName: "Watch The Matrix", supportedFamilies:[
+            CLKComplicationDescriptor(identifier: "complication", displayName: "Wristline", supportedFamilies:[
                 .circularSmall,
                 .modularSmall,
                 .utilitarianLarge,
@@ -48,7 +48,7 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
             let template = CLKComplicationTemplateModularSmallSimpleText(textProvider: CLKTextProvider(format: "[  ]"))
             timelineEntry = CLKComplicationTimelineEntry(date: Date(), complicationTemplate: template)
         case .utilitarianLarge:
-            let template = CLKComplicationTemplateUtilitarianLargeFlat(textProvider: CLKTextProvider(format: "Watch The Matrix"))
+            let template = CLKComplicationTemplateUtilitarianLargeFlat(textProvider: CLKTextProvider(format: "Wristline"))
             timelineEntry = CLKComplicationTimelineEntry(date: Date(), complicationTemplate: template)
         case .extraLarge:
             let template = CLKComplicationTemplateExtraLargeSimpleText(textProvider: CLKTextProvider(format: "[   ]"))

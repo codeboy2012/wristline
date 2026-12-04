@@ -24,7 +24,7 @@ import KeychainAccess
     let dataController: DataController
     
     /// The keychain used to save and load user credentials from.
-    private let keychain = Keychain(service: "uk.pixlwave.Matrix")
+    private let keychain = Keychain(service: "com.codeboy2012.Wristline")
     
     /// Initialises the controller and starts communication with the homeserver if user credentials are found.
     /// - Parameter inMemory: Whether to keep the data store in memory or persist it to disk.

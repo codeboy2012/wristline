@@ -2,7 +2,7 @@ import SwiftUI
 import Matrix
 
 @main
-struct WatchTheMatrixApp: App {
+struct WristlineApp: App {
     @State private var matrix = MatrixController()
     @Environment(\.scenePhase) private var scenePhase
     
