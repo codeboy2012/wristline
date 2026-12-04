@@ -33,12 +33,13 @@ struct RoomCell: View {
 
                 Spacer(minLength: 2)
 
+                // keep the whole timestamp and let the room name truncate around it
                 Text(room.lastMessageDate?.relativeString ?? "")
                     .font(Theme.Fonts.label)
                     .tracking(0.6)
                     .foregroundStyle(Theme.Palette.tertiaryText)
                     .lineLimit(1)
-                    .layoutPriority(-1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
 
             if room.isEncrypted {
