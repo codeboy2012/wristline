@@ -24,7 +24,7 @@ struct MessageComposer: View {
     }
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 6) {
             TextField(placeholder, text: $message)
                 .font(Theme.Fonts.body)
                 .submitLabel(.send)
@@ -32,9 +32,9 @@ struct MessageComposer: View {
 
             Button(action: send) {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(canSend ? Theme.Palette.onAccent : Theme.Palette.tertiaryText)
-                    .frame(width: 24, height: 24)
+                    .frame(width: 28, height: 28)
                     .background(Circle().fill(canSend ? Theme.Palette.accent : Theme.Palette.surfaceRaised))
             }
             .buttonStyle(.plain)

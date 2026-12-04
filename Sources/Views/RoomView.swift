@@ -131,10 +131,11 @@ struct RoomView: View {
             MessageComposer(room: room)
                 .padding(.horizontal, Theme.Metrics.gutter)
                 .padding(.top, 6)
-                .padding(.bottom, 6)
+                .padding(.bottom, 14)
         }
-        // extend past the device's bottom inset so the composer sits on the screen
-        // edge instead of floating above a band of empty canvas
+        // extend past the device's bottom inset and sit 14pt off the physical edge:
+        // the empty band becomes conversation, and the bar clears the rounded corners
+        // the way the system's own Messages composer does
         .ignoresSafeArea(.container, edges: .bottom)
         .wristlineBackground()
     }
