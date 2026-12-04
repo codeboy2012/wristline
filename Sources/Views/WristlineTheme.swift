@@ -32,7 +32,9 @@ enum Theme {
     enum Metrics {
         static let cardRadius: CGFloat = 14
         static let bubbleRadius: CGFloat = 16
-        static let gutter: CGFloat = 6
+        /// The screen margin used by the conversation: header, bubbles and composer all
+        /// share it so nothing steps in or out between rows.
+        static let gutter: CGFloat = 8
     }
 }
 

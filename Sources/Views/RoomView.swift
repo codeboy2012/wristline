@@ -31,12 +31,12 @@ struct RoomView: View {
 
         VStack(alignment: .leading, spacing: 0) {
             conversationHeader
-                .padding(.horizontal, 8)
-                .padding(.bottom, 4)
+                .padding(.horizontal, Theme.Metrics.gutter)
+                .padding(.bottom, 6)
 
             ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 7) {
+                VStack(alignment: .leading, spacing: 8) {
 
                     if room.hasMoreMessages {
                         Button { matrix.loadMoreMessages(in: room) } label: {
@@ -83,8 +83,17 @@ struct RoomView: View {
                     }
 
                 }
-                .padding(.horizontal, 2)
-                .padding(.bottom, 4)
+                .padding(.horizontal, Theme.Metrics.gutter)
+                .padding(.bottom, 8)
+            }
+            // fade the top edge so a message cut off by the header dissolves into the
+            // canvas instead of ending in a hard horizontal slice
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 10)
+                    Color.black
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -120,8 +129,9 @@ struct RoomView: View {
             }
 
             MessageComposer(room: room)
-                .padding(.horizontal, 2)
-                .padding(.vertical, 2)
+                .padding(.horizontal, Theme.Metrics.gutter)
+                .padding(.top, 6)
+                .padding(.bottom, 2)
         }
         .wristlineBackground()
     }

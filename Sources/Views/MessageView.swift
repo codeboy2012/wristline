@@ -30,7 +30,6 @@ struct MessageView: View {
             .foregroundStyle(Theme.Palette.secondaryText)
             .lineLimit(1)
             .truncationMode(.tail)
-            .padding(.horizontal, 3)
     }
 
     @ViewBuilder
