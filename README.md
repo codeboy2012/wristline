@@ -54,7 +54,7 @@ The watch app target is `Wristline WatchKit App`. It is a watchOS-only app (`WKW
 
 ### Signing on a free Apple ID
 
-The project keeps upstream's bundle identifiers and development team. To run it on your own devices without a paid Apple Developer Program membership, set your own team and bundle identifiers in Signing & Capabilities for both targets, and remove the `Associated Domains` capability: it requires a paid membership and this fork does not need it. Free (Personal Team) provisioning profiles expire after seven days, so the app has to be reinstalled from Xcode weekly.
+This fork ships without the `Associated Domains` entitlement that upstream uses for App Links, so it needs no paid-capability provisioning. To run it on your own devices with a free Personal Team, set your own team and unique bundle identifiers in Signing & Capabilities for both targets. Personal Team provisioning profiles expire after seven days, so the app has to be reinstalled from Xcode weekly.
 
 ## Licence
 
