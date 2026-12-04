@@ -15,6 +15,10 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
+                Text("Settings")
+                    .font(Theme.Fonts.display)
+                    .foregroundStyle(.primary)
+
                 HStack(spacing: 8) {
                     Circle()
                         .fill(Theme.Palette.accent)
@@ -53,7 +57,6 @@ struct SettingsView: View {
             .padding(.horizontal, 6)
         }
         .wristlineBackground()
-        .navigationTitle("Settings")
         .confirmationDialog("Sign Out?", isPresented: $isPresentingSignOutConfirmation) {
             Button("Sign out", role: .destructive) {
                 matrix.logout()
