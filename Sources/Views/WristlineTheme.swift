@@ -68,23 +68,6 @@ struct MicroLabel: View {
     }
 }
 
-/// The Wristline mark: a five-bar signal drawn in the accent colour.
-struct SignalMark: View {
-    private let barHeights: [CGFloat] = [7, 14, 20, 12, 6]
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 3) {
-            ForEach(Array(barHeights.enumerated()), id: \.offset) { _, height in
-                Capsule()
-                    .fill(Theme.Palette.accent)
-                    .frame(width: 3, height: height)
-            }
-        }
-        .frame(height: 20)
-        .accessibilityHidden(true)
-    }
-}
-
 /// A capsule button in the accent colour, a quiet surface variant or a danger variant.
 struct SignalButtonStyle: ButtonStyle {
     enum Role {

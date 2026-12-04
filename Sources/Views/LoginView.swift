@@ -23,18 +23,6 @@ struct LoginView: View {
 
     var body: some View {
         Form {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    SignalMark()
-                    Text("Wristline")
-                        .font(Theme.Fonts.title)
-                    Text("Matrix on your wrist")
-                        .font(Theme.Fonts.micro)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-                .padding(.vertical, 2)
-            }
-
             Section(footer: homeserverFooter) {
                 TextField("Username", text: $viewModel.username)
                     .textContentType(.username)

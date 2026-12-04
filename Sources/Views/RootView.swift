@@ -59,14 +59,9 @@ struct RootView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 6) {
-            SignalMark()
-
-            VStack(alignment: .leading, spacing: 0) {
-                MicroLabel("Matrix")
-                Text("Rooms")
-                    .font(Theme.Fonts.display)
-                    .foregroundStyle(.primary)
-            }
+            Text("Rooms")
+                .font(Theme.Fonts.display)
+                .foregroundStyle(.primary)
 
             Spacer(minLength: 2)
 
