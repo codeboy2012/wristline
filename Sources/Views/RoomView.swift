@@ -14,6 +14,10 @@ struct RoomView: View {
     /// have been added to the the room from a sync operation or a back pagination.
     @State private var lastMessageID: String?
     @State private var messageToReactTo: Message?
+    /// Whether the newest message is on screen, used to avoid pulling the reader
+    /// away from older messages when something new arrives.
+    @State private var isAtBottom = true
+    @State private var viewportHeight: CGFloat = 0
 
     @FetchRequest<Message> var messages: FetchedResults<Message>
 
@@ -60,6 +64,11 @@ struct RoomView: View {
                         let senderHasChanged = previousMessage?.sender != message.sender
                         let isCurrentUser = message.sender?.id == matrix.userID
 
+                        // draw a marker when the conversation moves to a new day
+                        if let date = message.date, startsNewDay(date: date, at: index) {
+                            DateSeparator(date: date)
+                        }
+
                         // hide the message if it has been redacted
                         if !message.isRedacted {
                             MessageView(message: message,
@@ -82,6 +91,16 @@ struct RoomView: View {
                         }
                     }
 
+                    // zero-height marker at the end of the conversation, read to find out
+                    // whether the newest message is on screen
+                    Color.clear
+                        .frame(height: 1)
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(key: ScrollBottomKey.self,
+                                                       value: geometry.frame(in: .named(ScrollSpace.name)).maxY)
+                            }
+                        }
                 }
                 .padding(.horizontal, Theme.Metrics.gutter)
                 .padding(.bottom, 8)
@@ -95,12 +114,23 @@ struct RoomView: View {
                     Color.black
                 }
             }
+            .coordinateSpace(name: ScrollSpace.name)
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: ViewportHeightKey.self, value: geometry.size.height)
+                }
+            }
+            .onPreferenceChange(ScrollBottomKey.self) { bottomEdge in
+                isAtBottom = bottomEdge <= viewportHeight + 8
+            }
+            .onPreferenceChange(ViewportHeightKey.self) { viewportHeight = $0 }
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 guard !hasAppeared else { return }
 
                 // update the last message id and display the last message
                 lastMessageID = messages.last?.id
+                isAtBottom = true
                 reader.scrollTo(lastMessageID, anchor: .bottom)
 
                 // mark the last message in the room as read
@@ -111,11 +141,14 @@ struct RoomView: View {
             }
             .onReceive(messages.publisher) { _ in
                 // if a more recent message has been added, show that message
-                #warning("This should additionally check whether the last message is on screen.")
                 if messages.last?.id != lastMessageID {
-                    withAnimation {
-                        lastMessageID = messages.last?.id
-                        reader.scrollTo(lastMessageID, anchor: .bottom)
+                    // only follow new messages when the newest message is already on screen,
+                    // so a reader further back isn't pulled away mid-conversation
+                    let shouldScroll = isAtBottom
+                    lastMessageID = messages.last?.id
+
+                    if shouldScroll, let lastMessageID {
+                        withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
                     }
                 }
 
@@ -171,11 +204,43 @@ struct RoomView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Whether a message is the first one sent on its calendar day.
+    private func startsNewDay(date: Date, at index: Int) -> Bool {
+        guard index > 0, let previousDate = messages[index - 1].date else { return true }
+        return !Calendar.current.isDate(date, inSameDayAs: previousDate)
+    }
+
     /// Sends a read receipt for the last message in the room when the room has an unread count.
     func markRoomAsRead() {
         guard room.unreadCount > 0, let lastMessage = room.lastMessage else { return }
         matrix.sendReadReceipt(for: lastMessage, in: room)
     }
+}
+
+private enum ScrollSpace {
+    static let name = "room-conversation"
+}
+
+/// A quiet label that separates the messages of one day from the next.
+private struct DateSeparator: View {
+    let date: Date
+
+    var body: some View {
+        MicroLabel(date.daySeparatorString)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 2)
+    }
+}
+
+/// The y position of a marker at the end of the conversation, in the scroll view's space.
+private struct ScrollBottomKey: PreferenceKey {
+    static var defaultValue: CGFloat = .greatestFiniteMagnitude
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+private struct ViewportHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 struct RoomView_Previews: PreviewProvider {

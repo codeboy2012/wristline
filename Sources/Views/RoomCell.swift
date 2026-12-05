@@ -13,11 +13,16 @@ struct RoomCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                // a filled dot marks a room with unread messages
+                // a count marks a room with unread messages
                 if room.unreadCount > 0 {
-                    Circle()
-                        .fill(Theme.Palette.accent)
-                        .frame(width: 5, height: 5)
+                    Text(room.unreadCount > 99 ? "99+" : "\(room.unreadCount)")
+                        .font(Theme.Fonts.label)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.Palette.onAccent)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 15, minHeight: 15)
+                        .background(Theme.Palette.accent, in: Capsule())
+                        .accessibilityLabel(Text("\(room.unreadCount) unread"))
                 }
 
                 Text(title)

@@ -3,8 +3,9 @@ import CoreData
 
 extension Room {
     /// Whether or not there are any older messages for the room available on the server.
-    #warning("Checking whether a previous batch exists doesn't appear to be the correct method.")
-    var hasMoreMessages: Bool { previousBatch != nil }
+    /// The token is cleared once a page of history comes back empty, so it tracks the
+    /// start of the room's history rather than only the presence of a sync token.
+    var hasMoreMessages: Bool { previousBatch?.isEmpty == false }
     
     /// A request that will fetch all of the messages belonging to this room.
     var messagesRequest: NSFetchRequest<Message> {

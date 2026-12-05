@@ -1,10 +1,16 @@
 import SwiftUI
+import CoreData
 
 struct SettingsView: View {
     @Environment(MatrixController.self) private var matrix
     @Environment(\.dismiss) private var dismiss
 
     @State private var isPresentingSignOutConfirmation = false
+
+    @FetchRequest(entity: Room.entity(),
+                  sortDescriptors: [],
+                  predicate: NSPredicate(format: "unreadCount > 0"),
+                  animation: .default) private var unreadRooms: FetchedResults<Room>
 
     private var initial: String {
         let id = matrix.userID ?? "?"
@@ -47,6 +53,15 @@ struct SettingsView: View {
                         .strokeBorder(Theme.Palette.stroke, lineWidth: 1)
                 }
 
+                Button {
+                    matrix.markAllRoomsAsRead()
+                } label: {
+                    Text(unreadRooms.isEmpty ? "All caught up" : "Mark all as read")
+                }
+                .buttonStyle(SignalButtonStyle(role: .quiet))
+                .disabled(unreadRooms.isEmpty)
+                .opacity(unreadRooms.isEmpty ? 0.6 : 1)
+
                 Button(role: .destructive) {
                     isPresentingSignOutConfirmation = true
                 } label: {
@@ -75,6 +90,7 @@ struct SettingsView_Previews: PreviewProvider {
         NavigationStack {
             SettingsView()
                 .environment(matrix)
+                .environment(\.managedObjectContext, matrix.dataController.viewContext)
         }
     }
 }

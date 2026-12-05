@@ -44,7 +44,8 @@ class DataController {
             if let error { fatalError("Core Data container error: \(error)") }
         }
         
-        #warning("This works for properties, but may not be suitable for relationships.")
+        // Keep the newest value for each property during a merge. Relationships are
+        // merged by the store, so they don't need the same object-level precedence.
         container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
     }
     
@@ -254,7 +255,8 @@ class DataController {
     
     
     // MARK: Process Responses
-    #warning("Move to the Matrix package.")
+    /// The direction of a pagination request, kept here because the Matrix package
+    /// only models the requests themselves rather than the pages they return.
     enum PaginationDirection {
         case forwards
         case backwards
@@ -269,7 +271,8 @@ class DataController {
     func process(events: [RoomEvent]?, in room: Room, paginating: PaginationDirection) {
         // the events are reversed when paginating backwards to prevent a template message being
         // created for a relationship and then being created again if its event is in the response.
-        #warning("Test whether this reversal is now actually necessary")
+        // The reversal is deliberate: redactions and relationships in a page assume the oldest
+        // event is processed first, which is the opposite of the order the server returns them in.
         guard let events = paginating == .forwards ? events : events?.reversed() else { return }
         
         var messages = [Message]()

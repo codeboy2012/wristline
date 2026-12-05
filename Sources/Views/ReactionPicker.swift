@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 /// A view that displays a three column reaction picker with 6 emoji to choose from.
 /// Tapping on one of the emoji will react to the supplied message.
@@ -47,6 +48,7 @@ struct ReactionPicker: View {
     /// Reacts to the message and dismisses the sheet.
     func react(with reaction: String) {
         matrix.sendReaction(reaction, to: message, in: room)
+        WKInterfaceDevice.current().play(.click)
         dismiss()
     }
 }

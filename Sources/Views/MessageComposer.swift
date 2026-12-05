@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 /// A view that displays a text field to send messages from.
 ///
@@ -74,6 +75,7 @@ struct MessageComposer: View {
         matrix.sendMessage(message, in: room, asReplyTo: messageToReplyTo)
         completion?()
 
+        WKInterfaceDevice.current().play(.click)
         message = ""
     }
 }

@@ -21,7 +21,8 @@ struct ReactionsView: View {
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(isMine ? Theme.Palette.accent : Theme.Palette.surfaceRaised, in: Capsule())
-                    .accessibilityElement(children: .combine);      #warning("This accessibility element isn't surfaced.")
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(reaction.key), \(reaction.count)"))
                 }
             }
         }

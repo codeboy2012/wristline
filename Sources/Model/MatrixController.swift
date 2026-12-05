@@ -1,6 +1,7 @@
 import Foundation
 import Matrix
 import Combine
+import CoreData
 import KeychainAccess
 
 /// A class that calls the Matrix Client to make requests and hands the appropriate responses back to it's DataController.
@@ -335,7 +336,12 @@ import KeychainAccess
             .subscribe(Subscribers.Sink { completion in
                 //
             } receiveValue: { response in
-                guard let events = response.events else { return }
+                guard let events = response.events, !events.isEmpty else {
+                    // an empty page means the beginning of the room's history has been reached
+                    room.previousBatch = nil
+                    self.dataController.save()
+                    return
+                }
                 
                 self.dataController.process(events: events, in: room, paginating: .backwards)
                 room.previousBatch = response.endToken
@@ -419,5 +425,21 @@ import KeychainAccess
         
         client.sendReadReceipt(for: event.lastEdit?.id ?? eventID, in: roomID)
             .subscribe(Subscribers.Sink { completion in } receiveValue: { _ in })
+    }
+    
+    /// Clears the unread state of every room by sending a read receipt for the last message in each room.
+    func markAllRoomsAsRead() {
+        let request = Room.fetchRequest()
+        request.predicate = NSPredicate(format: "unreadCount > 0")
+        
+        guard let rooms = try? dataController.viewContext.fetch(request) else { return }
+        
+        rooms.forEach { room in
+            guard let lastMessage = room.lastMessage else { return }
+            sendReadReceipt(for: lastMessage, in: room)
+            room.unreadCount = 0
+        }
+        
+        dataController.save()
     }
 }
