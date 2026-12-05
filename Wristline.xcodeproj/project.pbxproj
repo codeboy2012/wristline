@@ -47,7 +47,6 @@
 		A59A0C5F25DD6AC200B5EDAA /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59A0C5E25DD6AC200B5EDAA /* RootView.swift */; };
 		A59A0C6125DD6AC200B5EDAA /* NotificationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59A0C6025DD6AC200B5EDAA /* NotificationController.swift */; };
 		A59A0C6325DD6AC200B5EDAA /* NotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59A0C6225DD6AC200B5EDAA /* NotificationView.swift */; };
-		A59A0C6525DD6AC200B5EDAA /* ComplicationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59A0C6425DD6AC200B5EDAA /* ComplicationController.swift */; };
 		A59A0C6725DD6AC300B5EDAA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A59A0C6625DD6AC300B5EDAA /* Assets.xcassets */; };
 		A59A0C6A25DD6AC300B5EDAA /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A59A0C6925DD6AC300B5EDAA /* Preview Assets.xcassets */; };
 		A59A6FD5282652BC00B59CF2 /* ErrorResponse-Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59A6FD4282652BC00B59CF2 /* ErrorResponse-Types.swift */; };
@@ -66,6 +65,11 @@
 		A5E9E87325F673C00054D1A2 /* Reaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E9E87225F673C00054D1A2 /* Reaction.swift */; };
 		A5E9E87B25F676730054D1A2 /* MessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E9E87A25F676730054D1A2 /* MessageView.swift */; };
 		A5FEEBEA27118E4200B57B84 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FEEBE927118E4200B57B84 /* SettingsView.swift */; };
+		A7C0DE000000000000000009 /* WristlineComplications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE000000000000000004 /* WristlineComplications.swift */; };
+		A7C0DE00000000000000000A /* UnreadComplicationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE000000000000000005 /* UnreadComplicationView.swift */; };
+		A7C0DE00000000000000000B /* SharedUnreadCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE000000000000000017 /* SharedUnreadCount.swift */; };
+		A7C0DE00000000000000000C /* SharedUnreadCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE000000000000000008 /* SharedUnreadCount.swift */; };
+		A7C0DE00000000000000000D /* WristlineComplicationsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C0DE000000000000000002 /* WristlineComplicationsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,6 +87,13 @@
 			remoteGlobalIDString = A59A0C4A25DD6AC000B5EDAA;
 			remoteInfo = "Wristline WatchKit App";
 		};
+		A7C0DE000000000000000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A59A0C4125DD6AC000B5EDAA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C0DE000000000000000001;
+			remoteInfo = WristlineComplicationsExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -95,6 +106,17 @@
 				A59A0C4C25DD6AC000B5EDAA /* Wristline WatchKit App.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C0DE000000000000000011 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A7C0DE00000000000000000D /* WristlineComplicationsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -140,7 +162,6 @@
 		A59A0C5E25DD6AC200B5EDAA /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A59A0C6025DD6AC200B5EDAA /* NotificationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationController.swift; sourceTree = "<group>"; };
 		A59A0C6225DD6AC200B5EDAA /* NotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationView.swift; sourceTree = "<group>"; };
-		A59A0C6425DD6AC200B5EDAA /* ComplicationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationController.swift; sourceTree = "<group>"; };
 		A59A0C6625DD6AC300B5EDAA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A59A0C6925DD6AC300B5EDAA /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		A59A0C6B25DD6AC300B5EDAA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -163,6 +184,13 @@
 		A5E9E87225F673C00054D1A2 /* Reaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reaction.swift; sourceTree = "<group>"; };
 		A5E9E87A25F676730054D1A2 /* MessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageView.swift; sourceTree = "<group>"; };
 		A5FEEBE927118E4200B57B84 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A7C0DE000000000000000002 /* WristlineComplicationsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WristlineComplicationsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C0DE000000000000000004 /* WristlineComplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WristlineComplications.swift; sourceTree = "<group>"; };
+		A7C0DE000000000000000005 /* UnreadComplicationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnreadComplicationView.swift; sourceTree = "<group>"; };
+		A7C0DE000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A7C0DE000000000000000007 /* WristlineComplications.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WristlineComplications.entitlements; sourceTree = "<group>"; };
+		A7C0DE000000000000000008 /* SharedUnreadCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUnreadCount.swift; sourceTree = "<group>"; };
+		A7C0DE000000000000000017 /* SharedUnreadCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../Sources/Model/SharedUnreadCount.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +208,13 @@
 				A5A9B43E28FC9391004C651F /* KeychainAccess in Frameworks */,
 				A5A9B44228FC9398004C651F /* HTMLEntities in Frameworks */,
 				A5A9B43C28FC938B004C651F /* Matrix in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C0DE00000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -206,6 +241,7 @@
 			isa = PBXGroup;
 			children = (
 				A564A4C5260B4E6B00895426 /* DataController.swift */,
+				A7C0DE000000000000000008 /* SharedUnreadCount.swift */,
 				A54E5CCB25F5331900D43CDE /* Matrix.xcdatamodeld */,
 				A54E5CCD25F5331900D43CDE /* MatrixController.swift */,
 				A54E5CCF25F5331900D43CDE /* Room.swift */,
@@ -226,7 +262,6 @@
 			children = (
 				A59A0C6025DD6AC200B5EDAA /* NotificationController.swift */,
 				A59A0C6225DD6AC200B5EDAA /* NotificationView.swift */,
-				A59A0C6425DD6AC200B5EDAA /* ComplicationController.swift */,
 			);
 			path = "watchOS Extras";
 			sourceTree = "<group>";
@@ -264,6 +299,7 @@
 			isa = PBXGroup;
 			children = (
 				A59A0C5B25DD6AC200B5EDAA /* Sources */,
+				A7C0DE000000000000000003 /* WristlineComplications */,
 				A5D9CF0A260B4CE200875D38 /* Resources */,
 				A59A0C6825DD6AC300B5EDAA /* Preview Content */,
 				A59A0C4F25DD6AC000B5EDAA /* Watch App */,
@@ -278,6 +314,7 @@
 			children = (
 				A59A0C4725DD6AC000B5EDAA /* Wristline.app */,
 				A59A0C4B25DD6AC000B5EDAA /* Wristline WatchKit App.app */,
+				A7C0DE000000000000000002 /* WristlineComplicationsExtension.appex */,
 				A538FDFD26B479B7004F37F6 /* Tests.xctest */,
 			);
 			name = Products;
@@ -367,6 +404,18 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		A7C0DE000000000000000003 /* WristlineComplications */ = {
+			isa = PBXGroup;
+			children = (
+				A7C0DE000000000000000004 /* WristlineComplications.swift */,
+				A7C0DE000000000000000005 /* UnreadComplicationView.swift */,
+				A7C0DE000000000000000017 /* SharedUnreadCount.swift */,
+				A7C0DE000000000000000006 /* Info.plist */,
+				A7C0DE000000000000000007 /* WristlineComplications.entitlements */,
+			);
+			path = WristlineComplications;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -412,10 +461,12 @@
 				A59A0C4925DD6AC000B5EDAA /* Resources */,
 				A59A0C5325DD6AC200B5EDAA /* Sources */,
 				A59A0C5425DD6AC200B5EDAA /* Frameworks */,
+				A7C0DE000000000000000011 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A7C0DE000000000000000013 /* PBXTargetDependency */,
 			);
 			name = "Wristline WatchKit App";
 			packageProductDependencies = (
@@ -426,6 +477,23 @@
 			productName = "Wristline WatchKit App";
 			productReference = A59A0C4B25DD6AC000B5EDAA /* Wristline WatchKit App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A7C0DE000000000000000001 /* WristlineComplicationsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7C0DE000000000000000016 /* Build configuration list for PBXNativeTarget "WristlineComplicationsExtension" */;
+			buildPhases = (
+				A7C0DE00000000000000000E /* Sources */,
+				A7C0DE00000000000000000F /* Frameworks */,
+				A7C0DE000000000000000010 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WristlineComplicationsExtension;
+			productName = WristlineComplicationsExtension;
+			productReference = A7C0DE000000000000000002 /* WristlineComplicationsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -446,6 +514,9 @@
 					};
 					A59A0C4A25DD6AC000B5EDAA = {
 						CreatedOnToolsVersion = 12.4;
+					};
+					A7C0DE000000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
 					};
 				};
 			};
@@ -472,6 +543,7 @@
 			targets = (
 				A59A0C4625DD6AC000B5EDAA /* Wristline */,
 				A59A0C4A25DD6AC000B5EDAA /* Wristline WatchKit App */,
+				A7C0DE000000000000000001 /* WristlineComplicationsExtension */,
 				A538FDFC26B479B7004F37F6 /* Tests */,
 			);
 		};
@@ -510,6 +582,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C0DE000000000000000010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -544,7 +623,6 @@
 				A51EA1732657BD160067A708 /* MessageComposer.swift in Sources */,
 				A54E5CDD25F5342700D43CDE /* Room.swift in Sources */,
 				A561B753277A320600CEAF26 /* MessageAligner.swift in Sources */,
-				A59A0C6525DD6AC200B5EDAA /* ComplicationController.swift in Sources */,
 				A515EAC22610D28C00D27C86 /* SyncState.swift in Sources */,
 				A5B43C0B264831F4005384AF /* Date-Formatting.swift in Sources */,
 				A5DCA2B4262B85F7004A328B /* ReactionsView.swift in Sources */,
@@ -568,6 +646,17 @@
 				A5989DFE265AE2E100DAD57C /* MessageTransaction.swift in Sources */,
 				A5B43C0926482CA3005384AF /* RoomCell.swift in Sources */,
 				A54E5CDB25F5342700D43CDE /* Member.swift in Sources */,
+				A7C0DE00000000000000000C /* SharedUnreadCount.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C0DE00000000000000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C0DE000000000000000009 /* WristlineComplications.swift in Sources */,
+				A7C0DE00000000000000000A /* UnreadComplicationView.swift in Sources */,
+				A7C0DE00000000000000000B /* SharedUnreadCount.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -583,6 +672,11 @@
 			isa = PBXTargetDependency;
 			target = A59A0C4A25DD6AC000B5EDAA /* Wristline WatchKit App */;
 			targetProxy = A59A0C4D25DD6AC000B5EDAA /* PBXContainerItemProxy */;
+		};
+		A7C0DE000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7C0DE000000000000000001 /* WristlineComplicationsExtension */;
+			targetProxy = A7C0DE000000000000000012 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -831,6 +925,54 @@
 			};
 			name = Release;
 		};
+		A7C0DE000000000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "WristlineComplications/WristlineComplications.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 39;
+				INFOPLIST_FILE = WristlineComplications/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.codeboy2012.Wristline.watchkitapp.complications";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		A7C0DE000000000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "WristlineComplications/WristlineComplications.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 39;
+				INFOPLIST_FILE = WristlineComplications/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.codeboy2012.Wristline.watchkitapp.complications";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -866,6 +1008,15 @@
 			buildConfigurations = (
 				A59A0C7825DD6AC300B5EDAA /* Debug */,
 				A59A0C7925DD6AC300B5EDAA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A7C0DE000000000000000016 /* Build configuration list for PBXNativeTarget "WristlineComplicationsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7C0DE000000000000000014 /* Debug */,
+				A7C0DE000000000000000015 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -102,6 +102,9 @@ import KeychainAccess
         // clear any cached images
         URLCache.shared.removeAllCachedResponses()
         
+        // clear the complication's count
+        SharedUnreadCount.update(0)
+        
         // update the ui state
         self.state = .signedOut
     }
@@ -168,9 +171,6 @@ import KeychainAccess
     /// A cancellation token used for sync operations.
     private var syncCancellable: AnyCancellable?
     
-    /// Whether a sync changed a room's unread count, so the complication needs refreshing.
-    private var unreadCountDidChange = false
-    
     /// A filter that lazy loads members and only a single event for a fast initial sync.
     private let initialSyncFilter = """
     {"room":{"state":{"lazy_load_members":true},"timeline":{"limit":1}}}
@@ -199,10 +199,8 @@ import KeychainAccess
                 self.syncState.nextBatch = response.nextBatch
                 self.dataController.save()
                 
-                if self.unreadCountDidChange {
-                    self.unreadCountDidChange = false
-                    ComplicationUpdater.reloadUnreadCount()
-                }
+                // keep the complication's shared total in step with the store
+                self.updateSharedUnreadCount()
                 
                 // updating state causes the entire view hierarchy to be computed
                 // so only change it when required
@@ -278,7 +276,6 @@ import KeychainAccess
         guard room.unreadCount != newCount else { return }
         
         room.unreadCount = newCount
-        unreadCountDidChange = true
     }
     
     /// Process the left rooms from a sync response, deleting `Room` instances to match.
@@ -460,6 +457,17 @@ import KeychainAccess
         }
         
         dataController.save()
-        ComplicationUpdater.reloadUnreadCount()
+        updateSharedUnreadCount()
+    }
+    
+    /// Writes the total unread count to the App Group and refreshes the complication.
+    private func updateSharedUnreadCount() {
+        let request = Room.fetchRequest()
+        request.predicate = NSPredicate(format: "isSpace != true")
+        
+        let rooms = (try? dataController.viewContext.fetch(request)) ?? []
+        let total = rooms.reduce(0) { $0 + Int($1.unreadCount) }
+        
+        SharedUnreadCount.update(total)
     }
 }
