@@ -18,6 +18,8 @@ struct RoomView: View {
     /// away from older messages when something new arrives.
     @State private var isAtBottom = true
     @State private var viewportHeight: CGFloat = 0
+    /// Whether messages have arrived since the reader scrolled away from the newest message.
+    @State private var hasNewMessagesBelow = false
 
     @FetchRequest<Message> var messages: FetchedResults<Message>
 
@@ -114,6 +116,12 @@ struct RoomView: View {
                     Color.black
                 }
             }
+            .overlay(alignment: .bottom) {
+                if hasNewMessagesBelow {
+                    newMessagesButton(reader)
+                        .padding(.bottom, 6)
+                }
+            }
             .coordinateSpace(name: ScrollSpace.name)
             .background {
                 GeometryReader { geometry in
@@ -121,7 +129,13 @@ struct RoomView: View {
                 }
             }
             .onPreferenceChange(ScrollBottomKey.self) { bottomEdge in
-                isAtBottom = bottomEdge <= viewportHeight + 8
+                let atBottom = bottomEdge <= viewportHeight + 8
+                isAtBottom = atBottom
+
+                // scrolling back down counts as catching up with the new messages
+                if atBottom, hasNewMessagesBelow {
+                    hasNewMessagesBelow = false
+                }
             }
             .onPreferenceChange(ViewportHeightKey.self) { viewportHeight = $0 }
             .navigationBarTitleDisplayMode(.inline)
@@ -149,6 +163,8 @@ struct RoomView: View {
 
                     if shouldScroll, let lastMessageID {
                         withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
+                    } else if !shouldScroll {
+                        withAnimation { hasNewMessagesBelow = true }
                     }
                 }
 
@@ -208,6 +224,34 @@ struct RoomView: View {
     private func startsNewDay(date: Date, at index: Int) -> Bool {
         guard index > 0, let previousDate = messages[index - 1].date else { return true }
         return !Calendar.current.isDate(date, inSameDayAs: previousDate)
+    }
+
+    /// Scrolls to the newest message and hides the new message button.
+    private func jumpToLatest(_ reader: ScrollViewProxy) {
+        hasNewMessagesBelow = false
+        guard let lastMessageID = messages.last?.id else { return }
+        withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
+    }
+
+    /// A small capsule shown when messages arrive while the reader is further back.
+    private func newMessagesButton(_ reader: ScrollViewProxy) -> some View {
+        Button {
+            jumpToLatest(reader)
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 9, weight: .bold))
+                Text("New messages")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+            }
+            .foregroundStyle(Theme.Palette.onAccent)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(Theme.Palette.accent, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Jump to new messages")
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     /// Sends a read receipt for the last message in the room when the room has an unread count.
