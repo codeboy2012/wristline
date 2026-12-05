@@ -133,9 +133,11 @@ struct RoomView: View {
                 let atBottom = bottomEdge <= viewportHeight + 8
                 isAtBottom = atBottom
 
-                // scrolling back down counts as catching up with the new messages
+                // scrolling back down counts as catching up with the new messages,
+                // and the newest message is now on screen so it can be marked read
                 if atBottom, newMessageCount > 0 {
                     newMessageCount = 0
+                    markRoomAsRead()
                 }
             }
             .onPreferenceChange(ViewportHeightKey.self) { viewportHeight = $0 }
@@ -158,9 +160,10 @@ struct RoomView: View {
             .onReceive(messages.publisher) { _ in
                 // if a more recent message has been added, show that message
                 if messages.last?.id != lastMessageID {
-                    // only follow new messages when the newest message is already on screen,
-                    // so a reader further back isn't pulled away mid-conversation
-                    let shouldScroll = isAtBottom
+                    // only follow new messages when the newest message is already on screen
+                    // and nothing is waiting in the capsule, so a reader further back isn't
+                    // pulled away mid-conversation
+                    let shouldScroll = isAtBottom && newMessageCount == 0
                     let arrived = messagesArrivedSinceLastSeen()
                     lastMessageID = messages.last?.id
 
@@ -169,14 +172,17 @@ struct RoomView: View {
                             newMessageCount = 0
                             reader.scrollTo(lastMessageID, anchor: .bottom)
                         }
+
+                        // the newest message is on screen, so it can be marked read
+                        markRoomAsRead()
                     } else {
+                        // leave the unread state alone until the reader catches up or jumps
                         withAnimation { newMessageCount += arrived }
                     }
+                } else if isAtBottom, newMessageCount == 0 {
+                    // an edit to the newest message while it is on screen
+                    markRoomAsRead()
                 }
-
-                // keep the room marked as read
-                // outside of the condition above to include edits to the last message
-                markRoomAsRead()
             }
             .sheet(item: $messageForActions) { message in
                 MessageActionsView(message: message, room: room)
@@ -248,6 +254,9 @@ struct RoomView: View {
         newMessageCount = 0
         guard let lastMessageID = messages.last?.id else { return }
         withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
+
+        // tapping the capsule is an explicit acknowledgement of the new messages
+        markRoomAsRead()
     }
 
     /// A small capsule shown when messages arrive while the reader is further back.
