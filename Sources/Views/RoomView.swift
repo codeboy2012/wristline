@@ -10,9 +10,11 @@ struct RoomView: View {
 
     /// A boolean indicating  whether `.onAppear` has been called.
     @State private var hasAppeared = false
-    /// The id of the last message in the room. This is stored to determine whether new messages
-    /// have been added to the the room from a sync operation or a back pagination.
+    /// The id and date of the newest message the reader has seen at the bottom of the room.
+    /// These are kept as the anchor for counting new arrivals, even if that message is later
+    /// redacted or deleted.
     @State private var lastMessageID: String?
+    @State private var lastMessageDate: Date?
     @State private var messageForActions: Message?
     @State private var messageToReactTo: Message?
     /// Whether the newest message is on screen, used to avoid pulling the reader
@@ -136,6 +138,8 @@ struct RoomView: View {
                 // scrolling back down counts as catching up with the new messages,
                 // and the newest message is now on screen so it can be marked read
                 if atBottom, newMessageCount > 0 {
+                    lastMessageID = messages.last?.id
+                    lastMessageDate = messages.last?.date
                     newMessageCount = 0
                     markRoomAsRead()
                 }
@@ -147,6 +151,7 @@ struct RoomView: View {
 
                 // update the last message id and display the last message
                 lastMessageID = messages.last?.id
+                lastMessageDate = messages.last?.date
                 isAtBottom = true
                 newMessageCount = 0
                 reader.scrollTo(lastMessageID, anchor: .bottom)
@@ -158,30 +163,37 @@ struct RoomView: View {
                 hasAppeared = true
             }
             .onReceive(messages.publisher) { _ in
-                // if a more recent message has been added, show that message
-                if messages.last?.id != lastMessageID {
+                guard hasAppeared else { return }
+
+                guard let newest = messages.last else {
+                    // nothing left to follow; keep the anchor while scrolled up so a
+                    // message arriving after the deleted one is still counted
+                    if isAtBottom {
+                        lastMessageID = nil
+                        lastMessageDate = nil
+                    }
+                    newMessageCount = messagesArrivedSinceLastSeen()
+                    return
+                }
+
+                if isAtBottom, newMessageCount == 0 {
                     // only follow new messages when the newest message is already on screen
                     // and nothing is waiting in the capsule, so a reader further back isn't
                     // pulled away mid-conversation
-                    let shouldScroll = isAtBottom && newMessageCount == 0
-                    let arrived = messagesArrivedSinceLastSeen()
-                    lastMessageID = messages.last?.id
+                    let newestChanged = newest.id != lastMessageID
+                    lastMessageID = newest.id
+                    lastMessageDate = newest.date
 
-                    if shouldScroll, let lastMessageID {
-                        withAnimation {
-                            newMessageCount = 0
-                            reader.scrollTo(lastMessageID, anchor: .bottom)
-                        }
-
-                        // the newest message is on screen, so it can be marked read
-                        markRoomAsRead()
-                    } else {
-                        // leave the unread state alone until the reader catches up or jumps
-                        withAnimation { newMessageCount += arrived }
+                    if newestChanged, let id = newest.id {
+                        withAnimation { reader.scrollTo(id, anchor: .bottom) }
                     }
-                } else if isAtBottom, newMessageCount == 0 {
-                    // an edit to the newest message while it is on screen
+
+                    // the newest message is on screen, so it can be marked read
                     markRoomAsRead()
+                } else {
+                    // Recompute instead of adding so a redacted or deleted message that
+                    // was counted doesn't leave the count stale or drop later arrivals.
+                    withAnimation { newMessageCount = messagesArrivedSinceLastSeen() }
                 }
             }
             .sheet(item: $messageForActions) { message in
@@ -243,16 +255,28 @@ struct RoomView: View {
 
     /// How many messages have been added after the last one the reader acknowledged.
     private func messagesArrivedSinceLastSeen() -> Int {
-        guard let lastMessageID,
-              let index = messages.firstIndex(where: { $0.id == lastMessageID })
-        else { return 0 }
-        return max(0, messages.count - index - 1)
+        guard let lastMessageID else { return 0 }
+
+        if let index = messages.firstIndex(where: { $0.id == lastMessageID }) {
+            return max(0, messages.count - index - 1)
+        }
+
+        // The seen message was deleted, or a limited timeline reset removed it.
+        // Fall back to its date so later arrivals are still counted.
+        guard let lastMessageDate else { return 0 }
+        return messages.reduce(0) { count, message in
+            guard let date = message.date, date > lastMessageDate else { return count }
+            return count + 1
+        }
     }
 
     /// Scrolls to the newest message and hides the new message button.
     private func jumpToLatest(_ reader: ScrollViewProxy) {
         newMessageCount = 0
-        guard let lastMessageID = messages.last?.id else { return }
+        lastMessageID = messages.last?.id
+        lastMessageDate = messages.last?.date
+
+        guard let lastMessageID else { return }
         withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
 
         // tapping the capsule is an explicit acknowledgement of the new messages
