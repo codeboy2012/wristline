@@ -19,8 +19,8 @@ struct RoomView: View {
     /// away from older messages when something new arrives.
     @State private var isAtBottom = true
     @State private var viewportHeight: CGFloat = 0
-    /// Whether messages have arrived since the reader scrolled away from the newest message.
-    @State private var hasNewMessagesBelow = false
+    /// How many messages have arrived since the reader scrolled away from the newest message.
+    @State private var newMessageCount = 0
 
     @FetchRequest<Message> var messages: FetchedResults<Message>
 
@@ -118,7 +118,7 @@ struct RoomView: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                if hasNewMessagesBelow {
+                if newMessageCount > 0 {
                     newMessagesButton(reader)
                         .padding(.bottom, 6)
                 }
@@ -134,8 +134,8 @@ struct RoomView: View {
                 isAtBottom = atBottom
 
                 // scrolling back down counts as catching up with the new messages
-                if atBottom, hasNewMessagesBelow {
-                    hasNewMessagesBelow = false
+                if atBottom, newMessageCount > 0 {
+                    newMessageCount = 0
                 }
             }
             .onPreferenceChange(ViewportHeightKey.self) { viewportHeight = $0 }
@@ -146,6 +146,7 @@ struct RoomView: View {
                 // update the last message id and display the last message
                 lastMessageID = messages.last?.id
                 isAtBottom = true
+                newMessageCount = 0
                 reader.scrollTo(lastMessageID, anchor: .bottom)
 
                 // mark the last message in the room as read
@@ -160,12 +161,16 @@ struct RoomView: View {
                     // only follow new messages when the newest message is already on screen,
                     // so a reader further back isn't pulled away mid-conversation
                     let shouldScroll = isAtBottom
+                    let arrived = messagesArrivedSinceLastSeen()
                     lastMessageID = messages.last?.id
 
                     if shouldScroll, let lastMessageID {
-                        withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
-                    } else if !shouldScroll {
-                        withAnimation { hasNewMessagesBelow = true }
+                        withAnimation {
+                            newMessageCount = 0
+                            reader.scrollTo(lastMessageID, anchor: .bottom)
+                        }
+                    } else {
+                        withAnimation { newMessageCount += arrived }
                     }
                 }
 
@@ -230,9 +235,17 @@ struct RoomView: View {
         return !Calendar.current.isDate(date, inSameDayAs: previousDate)
     }
 
+    /// How many messages have been added after the last one the reader acknowledged.
+    private func messagesArrivedSinceLastSeen() -> Int {
+        guard let lastMessageID,
+              let index = messages.firstIndex(where: { $0.id == lastMessageID })
+        else { return 0 }
+        return max(0, messages.count - index - 1)
+    }
+
     /// Scrolls to the newest message and hides the new message button.
     private func jumpToLatest(_ reader: ScrollViewProxy) {
-        hasNewMessagesBelow = false
+        newMessageCount = 0
         guard let lastMessageID = messages.last?.id else { return }
         withAnimation { reader.scrollTo(lastMessageID, anchor: .bottom) }
     }
@@ -245,8 +258,9 @@ struct RoomView: View {
             HStack(spacing: 3) {
                 Image(systemName: "arrow.down")
                     .font(.system(size: 9, weight: .bold))
-                Text("New messages")
+                Text(newMessageCount == 1 ? "1 new message" : "\(newMessageCount) new messages")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
             }
             .foregroundStyle(Theme.Palette.onAccent)
             .padding(.horizontal, 9)
@@ -254,7 +268,7 @@ struct RoomView: View {
             .background(Theme.Palette.accent, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Jump to new messages")
+        .accessibilityLabel(newMessageCount == 1 ? "1 new message, jump to latest" : "\(newMessageCount) new messages, jump to latest")
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
