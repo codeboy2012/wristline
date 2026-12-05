@@ -13,6 +13,7 @@ struct RoomView: View {
     /// The id of the last message in the room. This is stored to determine whether new messages
     /// have been added to the the room from a sync operation or a back pagination.
     @State private var lastMessageID: String?
+    @State private var messageForActions: Message?
     @State private var messageToReactTo: Message?
     /// Whether the newest message is on screen, used to avoid pulling the reader
     /// away from older messages when something new arrives.
@@ -78,7 +79,7 @@ struct RoomView: View {
                                         isCurrentUser: isCurrentUser)
                             .id(message.id)     // give the view its message's id for programatic scrolling
                             .onTapGesture(count: 2) { messageToReactTo = message }
-                            .onLongPressGesture { messageToReactTo = message }
+                            .onLongPressGesture { messageForActions = message }
                             .transition(.move(edge: .bottom))
                         } else {
                             removedMessagePlaceholder
@@ -171,6 +172,9 @@ struct RoomView: View {
                 // keep the room marked as read
                 // outside of the condition above to include edits to the last message
                 markRoomAsRead()
+            }
+            .sheet(item: $messageForActions) { message in
+                MessageActionsView(message: message, room: room)
             }
             .sheet(item: $messageToReactTo) { message in
                 ReactionPicker(message: message, room: room)
