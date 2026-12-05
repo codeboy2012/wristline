@@ -9,11 +9,15 @@ struct UnreadComplicationView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
+            // Also covers the graphic bezel and extra-large circular slots.
             ZStack {
                 AccessoryWidgetBackground()
                 Text(compactCount)
                     .font(.system(size: 19, weight: .semibold, design: .rounded))
                     .widgetAccentable()
+            }
+            .widgetLabel {
+                Text(inlineText)
             }
 
         case .accessoryRectangular:
@@ -34,10 +38,13 @@ struct UnreadComplicationView: View {
             Label(inlineText, systemImage: "envelope.fill")
 
         case .accessoryCorner:
-            Text(compactCount)
-                .font(.system(size: 18, weight: .semibold, design: .rounded))
+            // The corner slot is the WidgetKit home of the old graphic corner
+            // and graphic bezel complications; the curved label is the bezel.
+            Image(systemName: "envelope.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .widgetAccentable()
                 .widgetLabel {
-                    Text("Unread")
+                    Text(inlineText)
                 }
 
         default:

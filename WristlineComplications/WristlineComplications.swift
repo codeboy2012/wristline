@@ -34,6 +34,9 @@ struct UnreadComplication: Widget {
         }
         .configurationDisplayName("Unread messages")
         .description("Shows how many messages are waiting.")
+        // WidgetKit folds ClockKit's graphicCircular, graphicBezel and
+        // graphicExtraLarge into .accessoryCircular, and graphicCorner into
+        // .accessoryCorner.
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }
 }
