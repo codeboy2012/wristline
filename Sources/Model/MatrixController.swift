@@ -168,6 +168,9 @@ import KeychainAccess
     /// A cancellation token used for sync operations.
     private var syncCancellable: AnyCancellable?
     
+    /// Whether a sync changed a room's unread count, so the complication needs refreshing.
+    private var unreadCountDidChange = false
+    
     /// A filter that lazy loads members and only a single event for a fast initial sync.
     private let initialSyncFilter = """
     {"room":{"state":{"lazy_load_members":true},"timeline":{"limit":1}}}
@@ -195,6 +198,11 @@ import KeychainAccess
                 
                 self.syncState.nextBatch = response.nextBatch
                 self.dataController.save()
+                
+                if self.unreadCountDidChange {
+                    self.unreadCountDidChange = false
+                    ComplicationUpdater.reloadUnreadCount()
+                }
                 
                 // updating state causes the entire view hierarchy to be computed
                 // so only change it when required
@@ -241,13 +249,13 @@ import KeychainAccess
                 dataController.process(events: joinedRoom.timeline?.events, in: room, paginating: .forwards)
                 
                 // update counts if provided
-                joinedRoom.unreadNotifications?.notificationCount.map { room.unreadCount = Int32($0) }
+                updateUnreadCount(for: room, from: joinedRoom)
                 joinedRoom.summary?.joinedMemberCount.map { room.joinedMemberCount = Int32($0) }
             } else {
                 let room = dataController.createRoom(id: roomID, joinedRoom: joinedRoom)
                 
                 // update counts if provided
-                joinedRoom.unreadNotifications?.notificationCount.map { room.unreadCount = Int32($0) }
+                updateUnreadCount(for: room, from: joinedRoom)
                 joinedRoom.summary?.joinedMemberCount.map { room.joinedMemberCount = Int32($0) }
                 
                 if room.name == nil {
@@ -260,6 +268,17 @@ import KeychainAccess
                 }
             }
         }
+    }
+    
+    /// Updates a room's unread count from a sync response, recording when the count changes.
+    private func updateUnreadCount(for room: Room, from joinedRoom: JoinedRoom) {
+        guard let count = joinedRoom.unreadNotifications?.notificationCount else { return }
+        
+        let newCount = Int32(count)
+        guard room.unreadCount != newCount else { return }
+        
+        room.unreadCount = newCount
+        unreadCountDidChange = true
     }
     
     /// Process the left rooms from a sync response, deleting `Room` instances to match.
@@ -441,5 +460,6 @@ import KeychainAccess
         }
         
         dataController.save()
+        ComplicationUpdater.reloadUnreadCount()
     }
 }
